@@ -415,7 +415,7 @@ HUNT = dict(
          + sec("tips", "Tips", ul([
              "Avoid hiding clues near the oven, fire or anything hot.",
              "Take a photo of each hiding place so you remember where they are.",
-             "Want more ideas? See our <a href=\"/ideas/christmas-games-for-kids/\">Christmas games for kids</a>."])),
+             "Want more ideas? See our <a href=\"/ideas/christmas-games-for-kids/\">Christmas games for kids</a>. Or try our <a href=\"/ideas/treasure-hunt-clues-for-kids/\">30 treasure hunt clues for kids</a> for the rest of the year."])),
     toc=[("clues", "15 clues"), ("how", "How to set it up"), ("tips", "Tips")],
     faq=[("What age is a Christmas scavenger hunt for?", "Rhyming clue hunts suit children from about 5 to 11. Younger children can play with a grown-up reading the clues."),
          ("How many clues should a scavenger hunt have?", "Eight to twelve clues takes about 20 minutes, which is perfect for most children."),

@@ -21,7 +21,8 @@ BY = {p["slug"]: p for p in PRODUCTS}
 from guides import GUIDES as _G  # noqa: E402
 from guides_xmas import XMAS_GUIDES  # noqa: E402
 from guides_xmas2 import XMAS_GUIDES2  # noqa: E402
-GUIDES = XMAS_GUIDES2 + XMAS_GUIDES + _G
+from guides_hunts import HUNT_GUIDES, HUB_FAQ as HUNT_FAQ  # noqa: E402
+GUIDES = XMAS_GUIDES2 + XMAS_GUIDES + _G + HUNT_GUIDES
 
 e = html.escape
 
@@ -49,7 +50,10 @@ HUBS = {
         meta="Printable planners and organisers: UK budget spreadsheet, undated budget planner, ADHD-friendly planner, chore and reward charts, Christmas planner and drone pilot logbook."),
 }
 
-CSS_VER = "3"
+CSS_VER = "4"
+_d = datetime.date.today()
+STRIP = ('<strong>Christmas games</strong> ready to print tonight' if (_d.month == 12 and _d.day <= 25)
+         else '<a href="/treasure-hunts/" style="color:inherit"><strong>Treasure hunt ideas</strong> for every age</a>')
 
 
 def head(title, desc, path, og_img="img/og.jpg", og_type="website", schema=None):
@@ -75,20 +79,19 @@ def head(title, desc, path, og_img="img/og.jpg", og_type="website", schema=None)
 <meta name="theme-color" content="#2F5D50">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="preload" href="/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v={CSS_VER}">
 {s}<script>(function(w,d,e,u,f,l,n){{w[f]=w[f]||function(){{(w[f].q=w[f].q||[]).push(arguments);}},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);}})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');ml('account','2775036');</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-strip"><div class="wrap"><strong>Instant download</strong> · print at home in A4 or US Letter · <strong>25% off Christmas</strong> until 1 Dec</div></div>
+<div class="top-strip"><div class="wrap"><strong>Instant download</strong> · print at home in A4 or US Letter · {STRIP}</div></div>
 <header class="site-h">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Play and Plan Paper home"><img src="/img/mark.png" alt="" width="40" height="40"><span class="wm">Play &amp; Plan<small>PAPER</small></span></a>
     <nav class="mainnav" aria-label="Main">
-      <a href="/christmas-games/">Christmas</a><a href="/party-games/">Party games</a><a href="/planners/">Planners</a><a href="/ideas/">Ideas</a><a href="/about/">About</a>
+      <a href="/christmas-games/">Christmas</a><a href="/party-games/">Party games</a><a href="/planners/">Planners</a><a href="/treasure-hunts/">Treasure hunts</a><a href="/ideas/">Ideas</a><a href="/about/">About</a>
     </nav>
     <a class="btn btn-etsy btn-sm" href="{SHOP}" rel="noopener">Shop on Etsy</a>
   </div>
@@ -108,7 +111,7 @@ FOOT = f"""</main>
   <div class="wrap">
     <div class="stack" style="gap:.6rem"><a class="brand" href="/"><img src="/img/mark.png" alt="" width="40" height="40" loading="lazy"><span class="wm" style="color:var(--on-band)">Play &amp; Plan<small style="color:var(--honey)">PAPER</small></span></a><p>Printable games and planners, designed in Manchester, England.</p><span class="mail">hello@playandplanpaper.com</span></div>
     <div><h4>Shop</h4><a href="/christmas-games/">Christmas games</a><a href="/party-games/">Party games</a><a href="/planners/">Planners</a><a href="/p/drone-pilot-logbook/">Drone logbook</a><a href="{SHOP}">All on Etsy</a></div>
-    <div><h4>Ideas</h4><a href="/ideas/printable-christmas-games-for-adults/">Christmas games for adults</a><a href="/ideas/christmas-games-for-kids/">Christmas games for kids</a><a href="/ideas/christmas-games-for-large-groups/">Games for large groups</a><a href="/ideas/">All guides</a><a href="/about/">About us</a></div>
+    <div><h4>Ideas</h4><a href="/ideas/printable-christmas-games-for-adults/">Christmas games for adults</a><a href="/ideas/christmas-games-for-kids/">Christmas games for kids</a><a href="/ideas/christmas-games-for-large-groups/">Games for large groups</a><a href="/treasure-hunts/">Treasure hunt ideas</a><a href="/ideas/easter-egg-hunt-clues/">Easter egg hunt clues</a><a href="/ideas/">All guides</a><a href="/about/">About us</a></div>
     <div><h4>Follow</h4><a href="{PINTEREST}" rel="noopener">Pinterest</a><a href="{TIKTOK}" rel="noopener">TikTok</a><a href="{SHOP}" rel="noopener">Etsy shop</a></div>
     <p class="legal">© {datetime.date.today().year} Play &amp; Plan Paper. Printables are for personal use. Orders, payments and downloads are handled securely by Etsy.</p>
   </div>
@@ -453,6 +456,7 @@ def build_guides():
       <h1>{e(g['title'])}</h1>
       <p class="by">By Play &amp; Plan Paper · Updated {datetime.date.fromisoformat(g['date']).strftime('%-d %B %Y')} · {g['mins']} min read</p>
       <div class="answer"><b>Quick answer:</b> {e(g['answer'])}</div>
+      <details class="toc-m"><summary>In this guide</summary>{toc}<a href="#faq">FAQ</a></details>
       {g['html']}
       <h2 id="faq">FAQ</h2>
       {faq_block(g['faq'], schema)}
@@ -462,6 +466,46 @@ def build_guides():
 </div>"""
         write(f"ideas/{g['slug']}/index.html",
               head(g["seo_title"], g["meta"], f"ideas/{g['slug']}/", og_img="img/p/" + g["image"], og_type="article", schema=schema) + body + FOOT)
+
+
+def build_hunts_hub():
+    cr, cs = crumbs([("Treasure hunts", None)])
+    schema = [cs, {"@context": "https://schema.org", "@type": "ItemList", "name": "Treasure hunt and scavenger hunt guides", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/ideas/{g['slug']}/", "name": g["title"]} for i, g in enumerate(HUNT_GUIDES)]}]
+    packs = ["easter-egg-hunt", "kids-birthday-treasure-hunt", "christmas-scavenger-hunt", "escape-room-kids", "christmas-escape-room", "winter-activity-pack-for-kids"]
+    body = f"""
+<div class="wrap">
+  {cr}
+  <div class="hub-head"><h1>Treasure hunt &amp; scavenger hunt ideas</h1><p>Rhyming clues, riddles and things-to-find lists for every age, from toddlers to grown-ups. Each guide has the answers and a set-up plan, so you can run a hunt in 10 minutes.</p></div>
+  <div class="posts">{"".join(post_card(g) for g in HUNT_GUIDES)}</div>
+</div>
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="stack"><p class="eyebrow">Which hunt?</p><h2>Pick a hunt by age and occasion</h2></div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Who's hunting</th><th>Best idea</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>Toddlers, ages 2 to 4</td><td><a href="/ideas/indoor-scavenger-hunt-for-kids/">Indoor scavenger hunt</a> (colours and shapes)</td><td>10 min</td></tr>
+        <tr><td>Kids, ages 4 to 10</td><td><a href="/ideas/treasure-hunt-clues-for-kids/">Rhyming treasure hunt clues</a></td><td>15 to 25 min</td></tr>
+        <tr><td>Easter Sunday</td><td><a href="/ideas/easter-egg-hunt-clues/">Easter egg hunt clues</a> (indoor or garden)</td><td>20 min</td></tr>
+        <tr><td>A birthday</td><td><a href="/ideas/birthday-treasure-hunt-clues/">Birthday clues that lead to the present</a></td><td>15 min</td></tr>
+        <tr><td>A walk or a park</td><td><a href="/ideas/nature-scavenger-hunt/">Nature scavenger hunt</a> for the season</td><td>30 to 60 min</td></tr>
+        <tr><td>Teens and adults</td><td><a href="/ideas/treasure-hunt-riddles-for-teens-and-adults/">Hard riddles, anagrams and codes</a></td><td>20 to 40 min</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div class="stack"><p class="eyebrow">Ready to print</p><h2>Printable hunts and puzzle packs</h2></div><a class="btn btn-sec btn-sm" href="{SHOP}">All on Etsy →</a></div>
+    <div class="grid">{"".join(card(BY[s]) for s in packs if s in BY)}</div>
+  </div>
+</section>
+<section style="padding-top:0"><div class="wrap"><div class="sec-head"><div class="stack"><p class="eyebrow">Questions</p><h2>Treasure hunt FAQ</h2></div></div>{faq_block(HUNT_FAQ, schema)}</div></section>
+"""
+    write("treasure-hunts/index.html", head("Treasure Hunt & Scavenger Hunt Ideas: Clues, Riddles & Lists | Play & Plan Paper",
+        "Treasure hunt and scavenger hunt ideas for every age: rhyming clues for kids, Easter egg hunt clues, birthday hunts, nature lists and hard riddles for adults, all with answers.",
+        "treasure-hunts/", og_img="img/p/easter-egg-hunt-1.jpg", schema=schema) + body + FOOT)
 
 
 def build_about():
@@ -490,7 +534,7 @@ def build_404():
 
 
 def build_seo_files():
-    urls = [(u, TODAY) for u in ["", "christmas-games/", "party-games/", "planners/", "ideas/", "about/"] + [f"p/{p['slug']}/" for p in PRODUCTS]] + [(f"ideas/{g['slug']}/", g["date"]) for g in GUIDES]
+    urls = [(u, TODAY) for u in ["", "christmas-games/", "party-games/", "planners/", "treasure-hunts/", "ideas/", "about/"] + [f"p/{p['slug']}/" for p in PRODUCTS]] + [(f"ideas/{g['slug']}/", g["date"]) for g in GUIDES]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{SITE}/{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n"
     write("sitemap.xml", xml)
@@ -509,6 +553,7 @@ def build_seo_files():
     for k, h in HUBS.items():
         lines += ["", f"## {h['h1']}", f"{h['lede']}", f"- [See all: {h['h1']}]({SITE}/{h['path']}/)"]
         lines += [f"- [{p['name']}]({SITE}/p/{p['slug']}/): {p['short']}" for p in PRODUCTS if p["cat"] == k]
+    lines += ["", "## Treasure hunts and scavenger hunts", f"- [Treasure hunt and scavenger hunt ideas]({SITE}/treasure-hunts/): clues, riddles and lists for every age"]
     lines += ["", "## About", f"- [About Play & Plan Paper]({SITE}/about/)", "- Contact: hello@playandplanpaper.com", ""]
     write("llms.txt", "\n".join(lines))
     write("_redirects", "/shop " + SHOP + " 302\n/etsy " + SHOP + " 302\n/pinterest " + PINTEREST + " 302\n/tiktok " + TIKTOK + " 302\n")
@@ -518,7 +563,8 @@ def make_thumbs():
     from PIL import Image
     out = ROOT / "img" / "t"
     out.mkdir(exist_ok=True)
-    for src in sorted(list((ROOT / "img" / "p").glob("*-1.jpg")) + list((ROOT / "img" / "p").glob("ideas-*.jpg"))):
+    srcs = set((ROOT / "img" / "p").glob("*-1.jpg")) | set((ROOT / "img" / "p").glob("ideas-*.jpg")) | {ROOT / "img" / "p" / g["image"] for g in GUIDES}
+    for src in sorted(srcs):
         dst = out / (src.stem + ".webp")
         if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
             continue
@@ -540,7 +586,8 @@ if __name__ == "__main__":
     for p in PRODUCTS:
         build_product(p)
     build_guides()
+    build_hunts_hub()
     build_about()
     build_404()
     build_seo_files()
-    print("Built", 6 + len(PRODUCTS) + len(GUIDES), "pages")
+    print("Built", 7 + len(PRODUCTS) + len(GUIDES), "pages")
