@@ -22,6 +22,8 @@ from guides import GUIDES as _G  # noqa: E402
 from guides_xmas import XMAS_GUIDES  # noqa: E402
 from guides_xmas2 import XMAS_GUIDES2  # noqa: E402
 from guides_hunts import HUNT_GUIDES, HUB_FAQ as HUNT_FAQ  # noqa: E402
+from finder_data import FINDER, OCCASIONS, AUDIENCES, SIZES  # noqa: E402
+import hunts_data as HD  # noqa: E402
 GUIDES = XMAS_GUIDES2 + XMAS_GUIDES + _G + HUNT_GUIDES
 
 e = html.escape
@@ -50,7 +52,7 @@ HUBS = {
         meta="Printable planners and organisers: UK budget spreadsheet, undated budget planner, ADHD-friendly planner, chore and reward charts, Christmas planner and drone pilot logbook."),
 }
 
-CSS_VER = "4"
+CSS_VER = "5"
 _d = datetime.date.today()
 STRIP = ('<strong>Christmas games</strong> ready to print tonight' if (_d.month == 12 and _d.day <= 25)
          else '<a href="/treasure-hunts/" style="color:inherit"><strong>Treasure hunt ideas</strong> for every age</a>')
@@ -66,6 +68,7 @@ def head(title, desc, path, og_img="img/og.jpg", og_type="website", schema=None)
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
@@ -215,7 +218,7 @@ def build_home():
   <div class="wrap">
     <div class="copy">
       <p class="hand-kicker">Buy at 6, playing by 7</p>
-      <h1>Printable party games &amp; planners <em>for real-life families</em></h1>
+      <h1>Printable party games &amp; planners <em class="scribble">for real-life families<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C 60 4, 120 16, 180 8 S 270 6, 296 10"/></svg></em></h1>
       <p class="lede">Christmas games, family quizzes, party packs and calm, simple planners. Download the PDF, print it at home and get the party going tonight.</p>
       <div class="ctas"><a class="btn btn-pri" href="/christmas-games/">Shop Christmas games</a><a class="btn btn-sec" href="/ideas/printable-christmas-games-for-adults/">Get game ideas</a></div>
       <ul class="facts"><li>Instant PDF download</li><li>A4 + US Letter</li><li>Colour + ink-saver</li><li>UK &amp; US spellings</li></ul>
@@ -229,6 +232,7 @@ def build_home():
   </div>
 </section>
 <div class="ribbon"><div class="wrap"><span><span class="num" id="days">–</span> days until Christmas</span><span>Nothing to post, nothing to wait for.</span><a href="/p/ultimate-christmas-games-bundle/">See the Ultimate Bundle →</a></div></div>
+{finder_section()}
 <section style="padding-bottom:0">
   <div class="wrap">
     <div class="sec-head"><div class="stack"><p class="eyebrow">Most loved this season</p><h2>Christmas favourites</h2></div><a class="btn btn-sec btn-sm" href="/christmas-games/">See all Christmas →</a></div>
@@ -308,6 +312,66 @@ def build_home():
     write("index.html", head("Play & Plan Paper | Printable Party Games & Planners",
         "Printable Christmas games, party games and simple planners. Instant download in A4 and US Letter, colour and ink-saver. Print at home tonight.",
         "", schema=schema) + body + FOOT)
+
+
+def finder_section():
+    rows = []
+    for slug, (occ, aud, lo, hi) in FINDER.items():
+        if slug in BY:
+            p = BY[slug]
+            rows.append({"s": slug, "n": p["name"], "short": p["short"], "occ": occ.split(), "aud": aud.split(), "min": lo, "max": hi})
+    data = json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")
+
+    def q(name, title, opts):
+        chips = "".join(f'<label><input type="radio" name="{name}" value="{v}"><span>{e(l)}</span></label>' for v, l in opts)
+        return f'<fieldset><legend><span class="qn">{title[0]}</span>{e(title[1:])}</legend><div class="opts">{chips}</div></fieldset>'
+    return f"""<section class="finder-sec" aria-labelledby="finder-h">
+  <div class="wrap finder-wrap">
+    <div class="finder-card">
+      <p class="hand-kicker">Not sure where to start?</p>
+      <h2 id="finder-h">Find the right game in three taps</h2>
+      <p class="finder-step" id="finder-step" aria-live="polite">Question 1 of 3</p>
+      <form id="finder">
+        {q("occ", "1What's the occasion?", OCCASIONS)}
+        {q("aud", "2Who's playing?", AUDIENCES)}
+        {q("size", "3How many of you?", [(f"{lo}-{hi}", l) for _, l, lo, hi in SIZES])}
+      </form>
+    </div>
+    <div class="finder-res"><div id="finder-out" class="picks" aria-live="polite"><p class="finder-wait"><span class="hand">Your matches will land here</span>Answer the three questions and we'll pick the three packs that suit your group best.</p></div></div>
+  </div>
+  <script type="application/json" id="finder-data">{data}</script>
+</section>"""
+
+
+def trail_section():
+    data = {"kids": [[p, c, r] for r, p, c in HD.HOUSE_CLUES], "ein": [[p, c] for p, c in HD.EASTER_INDOOR],
+            "eout": [[p, c] for p, c in HD.EASTER_GARDEN], "bday": [[p, c] for p, c in HD.BIRTHDAY_KIDS],
+            "adults": [[a, (t + ": " + c) if t != "Riddle" else c] for t, c, a in HD.HARD_RIDDLES]}
+    js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    types = [("kids", "Kids at home"), ("ein", "Easter, indoors"), ("eout", "Easter, garden"), ("bday", "Birthday present"), ("adults", "Teens & adults")]
+    rooms = ["Kitchen", "Living room", "Hall", "Bathroom", "Bedroom", "Anywhere"]
+    return f"""<section class="trail-sec" aria-labelledby="trail-h">
+  <div class="wrap">
+    <div class="trail-grid">
+      <form id="trail" class="trail-ctl">
+        <p class="hand-kicker">Try it now</p>
+        <h2 id="trail-h">Build a treasure hunt in 30 seconds</h2>
+        <p>Choose the kind of hunt and how many clues. We'll put the clues in order and tell you exactly where to hide each one.</p>
+        <fieldset><legend>Kind of hunt</legend><div class="opts">{"".join(f'<label><input type="radio" name="type" value="{v}"{" checked" if v == "kids" else ""}><span>{l}</span></label>' for v, l in types)}</div></fieldset>
+        <fieldset id="trail-rooms"><legend>Rooms you can use</legend><div class="opts">{"".join(f'<label><input type="checkbox" name="room" value="{r}" checked><span>{r}</span></label>' for r in rooms)}</div></fieldset>
+        <label class="rng">Number of clues: <b id="trail-nv">8</b><input type="range" id="trail-n" name="n" min="4" max="12" value="8"></label>
+        <label class="txt">What's the treasure?<input type="text" name="prize" maxlength="60" placeholder="A box of chocolate coins"></label>
+        <div class="trail-btns"><button type="button" class="btn btn-sec btn-sm" id="trail-shuffle">Shuffle the clues</button><button type="button" class="btn btn-pri btn-sm" id="trail-print">Print the trail</button></div>
+      </form>
+      <div class="trail-paper">
+        <p class="trail-head"><span class="hand">Your trail</span><span id="trail-sum"></span></p>
+        <div id="trail-out" aria-live="polite"></div>
+        <p class="trail-tip">Hide the clues backwards, starting with the treasure, so none get missed.</p>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="trail-data">{js}</script>
+</section>"""
 
 
 def post_card(g):
@@ -477,8 +541,14 @@ def build_hunts_hub():
 <div class="wrap">
   {cr}
   <div class="hub-head"><h1>Treasure hunt &amp; scavenger hunt ideas</h1><p>Rhyming clues, riddles and things-to-find lists for every age, from toddlers to grown-ups. Each guide has the answers and a set-up plan, so you can run a hunt in 10 minutes.</p></div>
-  <div class="posts">{"".join(post_card(g) for g in HUNT_GUIDES)}</div>
 </div>
+{trail_section()}
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div class="stack"><p class="eyebrow">Guides</p><h2>Clues, riddles and lists</h2></div></div>
+    <div class="posts">{"".join(post_card(g) for g in HUNT_GUIDES)}</div>
+  </div>
+</section>
 <section>
   <div class="wrap">
     <div class="sec-head"><div class="stack"><p class="eyebrow">Which hunt?</p><h2>Pick a hunt by age and occasion</h2></div></div>

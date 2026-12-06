@@ -15,6 +15,12 @@ def clue_list(items):
     return "<ol class=\"clues\">" + "".join(f"<li>“{c}”<br><span class=\"ans\">Hide it: {p}</span></li>" for p, c in items) + "</ol>"
 
 
+def ticks(key, items):
+    """A tick-box list the reader can use during the hunt (state kept on their device by site.js)."""
+    return (f'<div class="tick-prog"><span><b>0 of {len(items)}</b> found</span><span class="bar"><i></i></span><button type="button">Start again</button></div>'
+            f'<ul class="tick" data-key="{key}">' + "".join(f'<li><label><input type="checkbox"><span>{i}</span></label></li>' for i in items) + "</ul>")
+
+
 def table(head, rows):
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in rows)
@@ -108,9 +114,9 @@ INDOOR = dict(
     image="escape-room-kids-1.jpg",
     answer="An indoor scavenger hunt is a list of things for children to find around the house. Give each child a printed list and a bag or basket, set a timer for 15 or 20 minutes, and see who ticks off the most. Below are three lists by age: toddlers, ages 5 to 8 and ages 9 to 12.",
     html="<p>A scavenger hunt is different from a treasure hunt: there are no clues to follow, just a list of things to find. That makes it easier to set up (there's nothing to hide) and perfect for a rainy day, a playdate or the bit of a party where everyone needs to burn off energy.</p>"
-         + sec("toddlers", "Toddlers and pre-school (ages 2 to 4)", "<p>Keep it to colours, shapes and familiar things, and hunt together.</p>" + ul(INDOOR_TODDLER))
-         + sec("five", "Ages 5 to 8: 20 things to find", ul(INDOOR_5_8))
-         + sec("nine", "Ages 9 to 12: 15 harder finds", "<p>Older children like a challenge. Let them use a phone or tablet to photograph finds instead of carrying them.</p>" + ul(INDOOR_9_12))
+         + sec("toddlers", "Toddlers and pre-school (ages 2 to 4)", "<p>Keep it to colours, shapes and familiar things, and hunt together.</p>" + ticks("indoor-toddler", INDOOR_TODDLER))
+         + sec("five", "Ages 5 to 8: 20 things to find", ticks("indoor-5-8", INDOOR_5_8))
+         + sec("nine", "Ages 9 to 12: 15 harder finds", "<p>Older children like a challenge. Let them use a phone or tablet to photograph finds instead of carrying them.</p>" + ticks("indoor-9-12", INDOOR_9_12))
          + sec("themes", "5 more indoor hunt ideas", ul([
              "<b>A to Z hunt:</b> find one thing for every letter of the alphabet. Q, X and Z are the hard ones.",
              "<b>Colour hunt:</b> find something in every colour of the rainbow and line them up in order.",
@@ -132,7 +138,7 @@ INDOOR = dict(
 )
 
 # ---------------------------------------------------------------- 4. Nature scavenger hunt (UK seasons)
-NATURE_HTML = "".join(sec(s.lower(), f"{s} nature scavenger hunt", ul(items)) for s, items in NATURE.items())
+NATURE_HTML = "".join(sec(s.lower(), f"{s} nature scavenger hunt", ticks("nature-" + s.lower(), items)) for s, items in NATURE.items())
 NATURE_G = dict(
     slug="nature-scavenger-hunt", cat="Outdoors", date=DATE, mins=6,
     title="Nature scavenger hunt for kids: 4 lists for every season",
@@ -200,9 +206,9 @@ HARD = dict(
     teaser="Riddles, anagrams and codes for older hunters, with answers.",
     image="escape-room-kids-2.jpg",
     answer="For teens and adults, use riddles and puzzles instead of rhymes: each clue's answer is the hiding place of the next one. Below are 16 classic riddles, 3 anagrams, 2 number codes and a backwards clue, all with answers. Mixing puzzle types keeps a hunt interesting for 20 to 40 minutes.",
-    html="<p>Teenagers and grown-ups solve a rhyming clue in two seconds. Riddles slow things down and get people arguing in the best way. Use these for a teen birthday, a family Christmas, a hen do or a work team event. Each answer is a household object, so the next clue goes on or near it.</p>"
+    html="<p class=\"hint-hand\">Tap an answer to reveal it. No peeking!</p><p>Teenagers and grown-ups solve a rhyming clue in two seconds. Riddles slow things down and get people arguing in the best way. Use these for a teen birthday, a family Christmas, a hen do or a work team event. Each answer is a household object, so the next clue goes on or near it.</p>"
          + sec("riddles", "22 riddles, anagrams and codes", table(["#", "Type", "Clue", "Answer (hide it here)"],
-             [[str(i + 1), t, c, f"<b>{a}</b>"] for i, (t, c, a) in enumerate(HARD_RIDDLES)]))
+             [[str(i + 1), t, c, f'<b class="rv">{a}</b>'] for i, (t, c, a) in enumerate(HARD_RIDDLES)]))
          + sec("mix", "How to build a great grown-up hunt", ol([
              "Mix the types: two riddles, then an anagram, then a code. Variety stops it feeling like homework.",
              "Put the hardest clue in the middle, not at the end, so people finish on a high.",

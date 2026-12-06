@@ -27,7 +27,8 @@ def ol(items):
 
 def qa(items):
     """Joke or question list: (setup, punchline)."""
-    return "<ol>" + "".join(f"<li><b>{q}</b> {a}</li>" for q, a in items) + "</ol>"
+    return ('<button type="button" class="rv-all" aria-pressed="false">Show all the answers</button><ol>'
+            + "".join(f'<li><b>{q}</b> <span class="rv">{a}</span></li>' for q, a in items) + "</ol>")
 
 
 # ---------------------------------------------------------------- 1. Cracker jokes
@@ -354,7 +355,7 @@ ROUNDS = [
 def quiz_html():
     out = ""
     for sid, title, qs in ROUNDS:
-        out += sec(sid, title, "<ol>" + "".join(f"<li>{q}<br><b>Answer:</b> {a}</li>" for q, a in qs) + "</ol>")
+        out += sec(sid, title, '<button type="button" class="rv-all" aria-pressed="false">Show all the answers</button><ol>' + "".join(f'<li>{q}<br><b>Answer:</b> <span class="rv">{a}</span></li>' for q, a in qs) + "</ol>")
         if sid == "music":
             out += pack("ideas-table-quiz.jpg", "Christmas Table Quiz", "20 questions with answers, printed and ready for the dinner table.", "4605488810")
     return out
