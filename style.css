@@ -462,3 +462,6 @@ html:not(.js) .tick-prog{display:none}
 @keyframes pop{40%{transform:translate(calc(var(--dx) * .6),var(--dy)) rotate(calc(var(--rot) * .5))}100%{transform:translate(var(--dx),calc(var(--dy) + 340px)) rotate(var(--rot));opacity:0}}
 .trail-head{flex-wrap:wrap}.trail-head .hand{white-space:nowrap}
 .opts input[type=checkbox]:checked+span{transform:none}
+.desc h2{font-size:1.5rem;color:var(--pine-text);margin-top:1.2rem}
+.desc ol{margin:0;padding-left:1.3rem;display:grid;gap:.3rem}
+.desc a{color:var(--pine-text)}

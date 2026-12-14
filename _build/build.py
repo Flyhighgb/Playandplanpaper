@@ -22,9 +22,12 @@ from guides import GUIDES as _G  # noqa: E402
 from guides_xmas import XMAS_GUIDES  # noqa: E402
 from guides_xmas2 import XMAS_GUIDES2  # noqa: E402
 from guides_hunts import HUNT_GUIDES, HUB_FAQ as HUNT_FAQ  # noqa: E402
+from guides_seasonal import SEASONAL_GUIDES  # noqa: E402
 from finder_data import FINDER, OCCASIONS, AUDIENCES, SIZES  # noqa: E402
 import hunts_data as HD  # noqa: E402
-GUIDES = XMAS_GUIDES2 + XMAS_GUIDES + _G + HUNT_GUIDES
+from product_seo import P as SEO  # noqa: E402
+GUIDES = SEASONAL_GUIDES + XMAS_GUIDES2 + XMAS_GUIDES + _G + HUNT_GUIDES
+BYG = {g["slug"]: g for g in GUIDES}
 
 e = html.escape
 
@@ -43,16 +46,16 @@ HUBS = {
         meta="Printable Christmas games for family, kids and adults: party games, quiz, bingo and scavenger hunts. Instant download, A4 and US Letter, print at home tonight.",
         chips=[("all", "All"), ("adults", "For adults"), ("family", "Family"), ("kids", "Kids"), ("office", "Office party"), ("bundle", "Bundles")]),
     "party": dict(path="party-games", nav="Party games", h1="Printable Party Games",
-        title="Printable Party Games for New Year, Valentine's, Showers & Hen Dos",
+        title="Printable Party Games: Burns Night, Valentine's & Hen Dos",
         lede="Games for every party after Christmas: a New Year's Eve time capsule, Burns Night, date nights for two, a family escape room, Valentine's and Galentine's, birthdays, retirements, Easter, baby showers, bridal showers, hen dos and a kids' wedding activity pack.",
         meta="Printable party games for New Year's Eve, Burns Night, Valentine's, birthdays, retirements, Easter, baby showers, bridal showers and hen parties. Instant download in A4 and US Letter."),
     "planners": dict(path="planners", nav="Planners", h1="Printable Planners & Organisers",
-        title="Printable Planners: Budget, ADHD, Chore Charts & Drone Logbook",
+        title="Printable Planners UK: 2027 Planner, Budget & ADHD",
         lede="Calm, simple pages that make home life easier: a large print activity book for seniors, a UK budget spreadsheet for Google Sheets and Excel, an undated budget planner, an ADHD-friendly planner, chore charts for kids, a Christmas planner and a drone pilot logbook.",
         meta="Printable planners and organisers: UK budget spreadsheet, undated budget planner, ADHD-friendly planner, chore and reward charts, Christmas planner and drone pilot logbook."),
 }
 
-CSS_VER = "5"
+CSS_VER = "6"
 _d = datetime.date.today()
 STRIP = ('<strong>Christmas games</strong> ready to print tonight' if (_d.month == 12 and _d.day <= 25)
          else '<a href="/treasure-hunts/" style="color:inherit"><strong>Treasure hunt ideas</strong> for every age</a>')
@@ -113,7 +116,7 @@ FOOT = f"""</main>
 <footer class="site-f">
   <div class="wrap">
     <div class="stack" style="gap:.6rem"><a class="brand" href="/"><img src="/img/mark.png" alt="" width="40" height="40" loading="lazy"><span class="wm" style="color:var(--on-band)">Play &amp; Plan<small style="color:var(--honey)">PAPER</small></span></a><p>Printable games and planners, designed in Manchester, England.</p><span class="mail">hello@playandplanpaper.com</span></div>
-    <div><h4>Shop</h4><a href="/christmas-games/">Christmas games</a><a href="/party-games/">Party games</a><a href="/planners/">Planners</a><a href="/p/drone-pilot-logbook/">Drone logbook</a><a href="{SHOP}">All on Etsy</a></div>
+    <div><h4>Shop</h4><a href="/christmas-games/">Christmas games</a><a href="/party-games/">Party games</a><a href="/planners/">Planners</a><a href="{SHOP}">All on Etsy</a></div>
     <div><h4>Ideas</h4><a href="/ideas/printable-christmas-games-for-adults/">Christmas games for adults</a><a href="/ideas/christmas-games-for-kids/">Christmas games for kids</a><a href="/ideas/christmas-games-for-large-groups/">Games for large groups</a><a href="/treasure-hunts/">Treasure hunt ideas</a><a href="/ideas/easter-egg-hunt-clues/">Easter egg hunt clues</a><a href="/ideas/">All guides</a><a href="/about/">About us</a></div>
     <div><h4>Follow</h4><a href="{PINTEREST}" rel="noopener">Pinterest</a><a href="{TIKTOK}" rel="noopener">TikTok</a><a href="{SHOP}" rel="noopener">Etsy shop</a></div>
     <p class="legal">© {datetime.date.today().year} Play &amp; Plan Paper. Printables are for personal use. Orders, payments and downloads are handled securely by Etsy.</p>
@@ -163,7 +166,7 @@ def desc_html(text):
             if ul:
                 out.append("</ul>"); ul = False
             continue
-        if s.startswith("•"):
+        if s.startswith("•") or s.startswith("- "):
             if not ul:
                 out.append("<ul>"); ul = True
             out.append(f"<li>{e(s[1:].strip())}</li>")
@@ -379,6 +382,39 @@ def post_card(g):
             f'<span class="cat">{e(g["cat"])}</span><h3>{e(g["title"])}</h3><p>{e(g["teaser"])}</p></a>')
 
 
+HUB_INTRO = {
+    "christmas": [
+        "Printable Christmas games are the easiest way to get a mixed group playing together. Nobody needs to buy a board game, learn rules or set anything up. You print, cut and play, and the same pack works for a family of four on Christmas Day or thirty people at the office party.",
+        "Every pack comes in A4 with UK spellings and US Letter with US spellings, and each has an ink-saver version. Downloads are instant, so you can buy on Christmas Eve and play the same night.",
+        "Not sure where to start? Bingo and the emoji games work for the widest age range. The Christmas Family Quiz suits an evening, and the Party Games pack is best for grown-ups. Use the table below or read our free guides: <a href=\"/ideas/printable-christmas-games-for-adults/\">Christmas games for adults</a>, <a href=\"/ideas/christmas-games-for-kids/\">Christmas games for kids</a> and <a href=\"/ideas/christmas-games-for-large-groups/\">games for large groups</a>.",
+    ],
+    "party": [
+        "Party games for every occasion after Christmas: Burns Night on 25 January, Valentine's and Galentine's in February, Mother's Day, Easter egg hunts, birthdays, baby showers, hen and stag dos, retirements and weddings.",
+        "Each pack is written so that guests who don't know each other still join in, and every dare can be skipped. They're instant downloads in A4 and US Letter. Where a word differs, like Mum and Mom or stag do and bachelor party, each edition uses its own.",
+        "Hosting a Burns Supper? Start with our free <a href=\"/ideas/burns-night-games/\">Burns Night games and 20-question quiz</a>. Planning a hunt? See our free <a href=\"/ideas/easter-egg-hunt-clues/\">Easter egg hunt clues</a>, <a href=\"/ideas/birthday-treasure-hunt-clues/\">birthday treasure hunt clues</a> and <a href=\"/treasure-hunts/\">treasure hunt ideas</a>.",
+    ],
+    "planners": [
+        "Planners and organisers that are calm to look at and easy to keep using: a dated 2027 planner and illustrated wall calendar with UK bank holidays, budget tools in pounds, ADHD-friendly planning and cleaning pages, chore charts for kids, and a large print activity book for older adults.",
+        "Most pages are undated, so you can skip a week without wasting paper and print them again next year. The UK Budget Spreadsheet works in Google Sheets, Excel and Apple Numbers; everything else prints in A4 and US Letter.",
+    ],
+}
+
+HUB_FAQ = {
+    "party": [
+        ("What party games work when guests don't know each other?", "Icebreakers such as Find the Guest Who, Would You Rather and bingo get strangers talking. Most of our party packs start with one."),
+        ("What games can you play at a Burns Night supper?", "A Burns Night quiz, Speak Scots! word game and Burns Night bingo. The Burns Night Party Pack also has the running order and toasts."),
+        ("Are the hen and stag do games embarrassing?", "No. They're fun and friendly, and anyone can pass on a dare."),
+        ("Do the packs come in A4?", "Yes. Every pack includes A4 (UK spellings) and US Letter (US spellings)."),
+    ],
+    "planners": [
+        ("Do the 2027 planner and calendar include UK bank holidays?", "Yes. The UK A4 editions start on Monday and show bank holidays for England & Wales, Scotland and Northern Ireland."),
+        ("Are the planners dated?", "Only the 2027 planner and calendar. The budget, ADHD, chore and Christmas planners are undated, so you can reuse them."),
+        ("Does the UK budget spreadsheet work on a phone?", "Yes. Open it in Google Sheets on a phone, tablet or computer."),
+        ("Is the large print activity book suitable for care homes?", "Yes. It was made for home, care homes and day centres, with big print, no timers and no wrong answers."),
+    ],
+}
+
+
 def build_hub(key):
     h = HUBS[key]
     items = [p for p in PRODUCTS if p["cat"] == key]
@@ -409,6 +445,10 @@ def build_hub(key):
   </div>
 </section>
 <section style="padding-top:0"><div class="wrap"><div class="sec-head"><div class="stack"><p class="eyebrow">Questions</p><h2>Christmas games FAQ</h2></div></div>{faq_block(XMAS_FAQ, schema)}</div></section>"""
+    intro = "".join(f"<p>{t}</p>" for t in HUB_INTRO.get(key, []))
+    intro = f'<section style="padding-top:1rem"><div class="wrap"><div class="desc">{intro}</div></div></section>' if intro else ""
+    if key in HUB_FAQ:
+        extra += f'<section style="padding-top:0"><div class="wrap"><div class="sec-head"><div class="stack"><p class="eyebrow">Questions</p><h2>{e(h["nav"])} FAQ</h2></div></div>{faq_block(HUB_FAQ[key], schema)}</div></section>'
     body = f"""
 <div class="wrap">
   {cr}
@@ -416,6 +456,7 @@ def build_hub(key):
   {chips}
   <div class="grid" id="hub-grid">{"".join(card(p) for p in items)}</div>
 </div>
+{intro}
 {extra}
 <section><div class="wrap"><p class="assure">All products are sold and delivered through our <a href="{SHOP}">Etsy shop</a>.</p></div></section>
 """
@@ -431,6 +472,10 @@ MORE = {"christmas": "More Christmas games", "party": "More party games", "plann
 
 
 def product_title(p):
+    seo = SEO.get(p["slug"])
+    if seo:
+        t = seo["title"]
+        return t + " | Play & Plan Paper" if len(t) + 19 <= 65 else t
     n = p["name"]
     t = f"{n} Printable | Instant PDF Download"
     if len(t) > 62:
@@ -440,6 +485,44 @@ def product_title(p):
     return t
 
 
+BOILER = ("instant digital download", "nothing is posted", "nothing will be posted", "a4 and us letter sizes included",
+          "print at home or at a print shop", "colours may look slightly", "designed by play & plan paper",
+          "personal use only", "for personal use only", "print as many copies as you need", "please don't share",
+          "a4 and us letter pdfs, each in", "4 pdf files:", "this is a digital download", "© play & plan paper")
+DROP_HEAD = {"WHAT YOU GET", "GOOD TO KNOW", "PERSONAL USE ONLY", "FILES", "PLEASE NOTE"}
+
+
+def clean_desc(text):
+    """Etsy description minus the first line and the shop boilerplate, so the page isn't a copy of the listing."""
+    lines = text.split("\n", 1)[1].splitlines() if "\n" in text else []
+    out = []
+    for line in lines:
+        low = line.strip().lower()
+        if any(b in low for b in BOILER):
+            continue
+        out.append(line)
+    # drop headings left with nothing under them
+    res, i = [], 0
+    while i < len(out):
+        s_ = out[i].strip()
+        head = s_.strip("★✈📥⌨📊🇬🇧🇺🇸 ").upper()
+        if head in DROP_HEAD or (s_ and s_.isupper() and len(s_) < 40):
+            j = i + 1
+            while j < len(out) and not out[j].strip():
+                j += 1
+            nxt = out[j].strip() if j < len(out) else ""
+            if not nxt or (nxt.isupper() and len(nxt) < 40):
+                i = j
+                continue
+        res.append(out[i])
+        i += 1
+    return "\n".join(res).strip()
+
+
+GENERIC_FAQ = [
+    ("How do I get the files?", "Buy on Etsy and the download link appears straight after checkout, and is emailed to you. Nothing is posted."),
+    ("Will it print on my home printer?", "Yes. Print at 100% / actual size on A4 or US Letter. There's an ink-saver version that uses much less colour ink."),
+]
 def bundle_nudge(p):
     if p["cat"] != "christmas" or "bundle" in p.get("filters", []):
         return ""
@@ -456,33 +539,55 @@ BUNDLE_PARTS = {"christmas-party-games", "christmas-family-quiz", "christmas-bin
 
 def build_product(p):
     hub = HUBS[p["cat"]]
+    seo = SEO.get(p["slug"], {})
     cr, cs = crumbs([(hub["h1"], hub["path"] + "/"), (p["name"], None)])
     n = img_count(p["slug"])
     imgs = [f"/img/p/{p['slug']}-{i + 1}.jpg" for i in range(n)]
     first_para = next((l.strip() for l in p["description"].splitlines() if l.strip()), "")
-    meta = (first_para[:150].rsplit(" ", 1)[0] + "…") if len(first_para) > 155 else first_para
+    if seo.get("meta"):
+        meta = seo["meta"]
+    else:
+        meta = (first_para[:150].rsplit(" ", 1)[0] + "…") if len(first_para) > 155 else first_para
+    lede = seo.get("answer", first_para)
     thumbs = "".join(
-        f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" data-src="{src}" aria-label="Photo {i + 1}"><img src="{src}" alt="" loading="lazy"></button>'
+        f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" data-src="{src}" aria-label="Photo {i + 1}"><img src="{src}" alt="{e(p['name'])} printable, page {i + 1}" loading="lazy"></button>'
         for i, src in enumerate(imgs)) if n > 1 else ""
+    facts = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in seo.get("facts", []))
+    schema = [cs]
+    sections = ""
+    if seo.get("best"):
+        sections += f'<h2>Perfect for</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in seo["best"])}</ul>'
+    if seo.get("how"):
+        sections += f'<h2>How to use it</h2><ol>{"".join(f"<li>{e(x)}</li>" for x in seo["how"])}</ol>'
+    inside = clean_desc(p["description"])
+    if inside:
+        sections += f'<h2>What\'s inside</h2>{desc_html(inside)}'
+    faqs = list(seo.get("faq", [])) + GENERIC_FAQ
+    sections += f'<h2 id="faq">{e(p["name"])} FAQ</h2>{faq_block(faqs, schema)}'
+    gl = [g for g in (BYG.get(s_) for s_ in seo.get("guides", [])) if g]
+    if gl:
+        sections += '<h2>Free ideas to go with it</h2><ul>' + "".join(
+            f'<li><a href="/ideas/{g["slug"]}/">{e(g["title"])}</a></li>' for g in gl) + "</ul>"
+    sections += f'<p>Browse all <a href="/{hub["path"]}/">{e(hub["h1"].lower())}</a> or our <a href="/ideas/">party ideas and guides</a>.</p>'
     body = f"""
 <div class="wrap">
   {cr}
   <div class="pdp">
     <div class="gallery">
-      <div class="main"><img id="pdp-main" src="{imgs[0]}" alt="{e(p['name'])} printable" width="900" height="900"></div>
+      <div class="main"><img id="pdp-main" src="{imgs[0]}" alt="{e(p['name'])} printable, cover page" width="900" height="900"></div>
       <div class="thumbs">{thumbs}</div>
     </div>
     <div class="buybox">
       <p class="eyebrow">{e(hub['nav'])} · {e(p.get('kind', 'printable PDF'))}</p>
       <h1>{e(p['name'])}</h1>
-      <p class="lede-sm">{e(first_para)}</p>
+      <p class="lede-sm">{e(lede)}</p>
       <a class="btn btn-pri" href="{p['etsy']}" rel="noopener">See price &amp; buy on Etsy</a>
-      <dl class="spec"><dt>Format</dt><dd>{e(p.get("format", "Digital PDF download"))}</dd><dt>Sizes</dt><dd>{e(p.get("sizes", "A4 and US Letter"))}</dd><dt>Versions</dt><dd>{e(p.get("versions", "Full colour + ink-saver"))}</dd><dt>Delivery</dt><dd>Instant, straight after checkout</dd></dl>
+      <dl class="spec">{facts}<dt>Format</dt><dd>{e(p.get("format", "Digital download"))}</dd><dt>Sizes</dt><dd>{e(p.get("sizes", "A4 and US Letter"))}</dd><dt>Delivery</dt><dd>Instant, straight after checkout</dd></dl>
       <p class="assure">{e(p.get("assure", "Secure checkout through Etsy. Print as many copies as you need for your own household."))}</p>
       {bundle_nudge(p)}
     </div>
   </div>
-  <div class="desc">{desc_html(p['description'].split(chr(10), 1)[1] if chr(10) in p['description'] else '')}</div>
+  <div class="desc">{sections}</div>
 </div>
 <section>
   <div class="wrap">
@@ -490,10 +595,10 @@ def build_product(p):
     <div class="grid">{"".join(card(x) for x in related(p))}</div>
   </div>
 </section>
-<div class="buybar"><div class="wrap"><span><b>{e(p['name'])}</b><small>Instant download · A4 + US Letter</small></span><a class="btn btn-pri btn-sm" href="{p['etsy']}" rel="noopener">Buy on Etsy</a></div></div>
+<div class="buybar"><div class="wrap"><span><b>{e(p['name'])}</b><small>Instant download</small></span><a class="btn btn-pri btn-sm" href="{p['etsy']}" rel="noopener">Buy on Etsy</a></div></div>
 """
     write(f"p/{p['slug']}/index.html",
-          head(product_title(p), meta, f"p/{p['slug']}/", og_img=imgs[0][1:], og_type="product", schema=[cs]) + body + FOOT)
+          head(product_title(p), meta, f"p/{p['slug']}/", og_img=imgs[0][1:], og_type="product", schema=schema) + body + FOOT)
 
 
 def build_guides():
@@ -573,7 +678,7 @@ def build_hunts_hub():
 </section>
 <section style="padding-top:0"><div class="wrap"><div class="sec-head"><div class="stack"><p class="eyebrow">Questions</p><h2>Treasure hunt FAQ</h2></div></div>{faq_block(HUNT_FAQ, schema)}</div></section>
 """
-    write("treasure-hunts/index.html", head("Treasure Hunt & Scavenger Hunt Ideas: Clues, Riddles & Lists | Play & Plan Paper",
+    write("treasure-hunts/index.html", head("Treasure Hunt Clues, Riddles & Scavenger Hunt Ideas | Play & Plan Paper",
         "Treasure hunt and scavenger hunt ideas for every age: rhyming clues for kids, Easter egg hunt clues, birthday hunts, nature lists and hard riddles for adults, all with answers.",
         "treasure-hunts/", og_img="img/p/easter-egg-hunt-1.jpg", schema=schema) + body + FOOT)
 
@@ -588,6 +693,10 @@ def build_about():
     <p>Play &amp; Plan Paper is a small printables shop based in Manchester, England. We make party games and planners that you can buy, download and print in minutes, so the fun part of hosting starts sooner.</p>
     <h2>What makes our printables different</h2>
     <ul><li>Every pack comes in A4 and US Letter, with UK spellings in the A4 edition and US spellings in the Letter edition.</li><li>There is an ink-saver version of every page, because colour ink is expensive.</li><li>Games are written to work for mixed ages, so nobody sits out.</li><li>Pages are checked by hand before they go in the shop.</li></ul>
+    <h2>What we make</h2>
+    <ul><li><a href="/christmas-games/">Printable Christmas games</a>: quizzes, bingo, escape rooms, Secret Santa kits and party games for family, kids and the office.</li><li><a href="/party-games/">Party games for the rest of the year</a>: Burns Night, Valentine's and Galentine's, Mother's Day, Easter, birthdays, showers, hen and stag dos.</li><li><a href="/planners/">Planners and organisers</a>: a 2027 planner and calendar with UK bank holidays, budget tools in pounds, ADHD-friendly planners and chore charts.</li><li><a href="/treasure-hunts/">Treasure hunts</a>: free clues and riddles for every age, plus printable hunts.</li></ul>
+    <h2>Free guides</h2>
+    <p>We also write free, no-sign-up guides with game ideas and answers, such as <a href="/ideas/christmas-quiz-questions-and-answers/">40 Christmas quiz questions and answers</a>, <a href="/ideas/easter-egg-hunt-clues/">Easter egg hunt clues</a> and <a href="/ideas/treasure-hunt-riddles-for-teens-and-adults/">treasure hunt riddles for teens and adults</a>. See <a href="/ideas/">all guides</a>.</p>
     <h2>How to buy</h2>
     <p>All our printables are sold through our <a href="{SHOP}">Etsy shop</a>, which handles payment and delivers your download straight away.</p>
     <h2>Get in touch</h2>
@@ -595,7 +704,7 @@ def build_about():
   </div>
 </div>"""
     write("about/index.html", head("About Play & Plan Paper | Printable Games & Planners",
-        "Play & Plan Paper is a Manchester printables shop making party games and planners in A4 and US Letter, with ink-saver versions.", "about/", schema=[cs]) + body + FOOT)
+        "Play & Plan Paper is a small Manchester shop making printable party games, Christmas games and planners in A4 and US Letter, with ink-saver versions.", "about/", schema=[cs]) + body + FOOT)
 
 
 def build_404():

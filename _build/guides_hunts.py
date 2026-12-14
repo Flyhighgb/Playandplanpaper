@@ -173,7 +173,7 @@ NATURE_G = dict(
 BIRTHDAY = dict(
     slug="birthday-treasure-hunt-clues", cat="Treasure hunts", date=DATE, mins=6,
     title="Birthday treasure hunt clues that lead to the present",
-    seo_title="Birthday Treasure Hunt Clues: 20 Rhymes That Lead to the Present (Kids & Adults)",
+    seo_title="Birthday Treasure Hunt Clues: 20 Rhymes for Kids & Adults",
     meta="20 birthday treasure hunt clues that lead to the present: 10 for kids and 10 for adults or a partner, each with its hiding place.",
     teaser="10 clues for kids and 10 for a partner, ending at the present.",
     image="kids-birthday-treasure-hunt-2.jpg",
