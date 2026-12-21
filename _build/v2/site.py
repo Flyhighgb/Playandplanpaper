@@ -743,7 +743,7 @@ REDIRECTS = {
 
 def build_meta():
     r = ["# Old shop pages to their closest free maker or guide (301)"]
-    r += [f"/p/{k}/ {v} 301" for k, v in REDIRECTS.items()]
+    r += [f"/p/{k}{sl} {v} 301" for k, v in REDIRECTS.items() for sl in ("/", "")]
     r += ["/p/* /bingo-card-generator/ 301", "/christmas-games/ /ideas/ 301", "/christmas-games/* /ideas/ 301",
           "/party-games/ /bingo-card-generator/ 301", "/party-games/* /bingo-card-generator/ 301", "/planners/ /calendar-maker/ 301",
           "/planners/* /calendar-maker/ 301", "/treasure-hunts/ /treasure-hunt-generator/ 301", "/treasure-hunts/* /treasure-hunt-generator/ 301",
