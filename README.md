@@ -1,24 +1,11 @@
 # playandplanpaper.com
 
-The website for the Play & Plan Paper printables shop. Plain static HTML, so it is fast and free to host. Every Buy button goes to the Etsy shop.
+Free printable makers (calendar, bingo, chore/reward charts, treasure hunts, quiz sheets) plus guides.
 
-## Editing
+Build: `python3 _build/v2/site.py` from the repo root, then commit. Cloudflare Pages serves the repo root as-is.
 
-The pages are built by a script. Change the source files, then rebuild:
-
-- Products: `_build/products.json` (name, short line, Etsy link, description). Product photos go in `img/p/<slug>-1.jpg`, `-2.jpg` and so on. `-1` is the cover.
-- Guides (blog posts): `_build/guides.py`
-- Page layouts and text: `_build/build.py`
-- Styles: `_build/base.css` and `_build/extra.css`
-
-```
-python3 _build/build.py
-```
-
-This rewrites the HTML, `sitemap.xml`, `robots.txt`, `style.css` and `site.js` in the repository root. Commit the results.
-
-## Hosting (Cloudflare Pages)
-
-Workers & Pages → Create → Pages → Connect to Git → this repository.
-Framework preset: None. Build command: leave empty. Build output directory: `/`.
-Then go to Custom domains and add `playandplanpaper.com` and `www.playandplanpaper.com`.
+- `_build/v2/site.py` – page generator (SEO, schema, sitemap, redirects, llms.txt)
+- `_build/v2/app.js`, `site.css` – the makers and design (copied to /assets/)
+- `_build/v2/data.py` – bingo themes and chore lists
+- `_build/guides*.py`, `hunts_data.py` – guide content and clue banks
+- `_build/build.py` is the old shop build; don't run it.
